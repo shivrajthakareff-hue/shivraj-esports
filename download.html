@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHIVRAJ ESPORTS — Official Free Fire Tournament App</title>
+  <meta name="description" content="Download SHIVRAJ ESPORTS APK. Play daily Free Fire Solo, Duo, Squad & Lone Wolf tournaments and win fast UPI prizes!" />
+
+  <!-- WhatsApp Preview Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://shivrajthakareff-hue.github.io/shivraj-esports/download.html" />
+  <meta property="og:title" content="SHIVRAJ ESPORTS — Official Tournament App" />
+  <meta property="og:description" content="Download SHIVRAJ ESPORTS APK & play daily Free Fire matches. Instant Room ID, Per-Kill Rewards & Fast UPI Withdrawals!" />
+  <meta property="og:image" content="https://shivrajthakareff-hue.github.io/shivraj-esports/shivraj_esports_icon_512x512.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="shivraj_esports_icon_512x512.png" type="image/png" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #090b12; color: #f4f6fb; line-height: 1.5; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px; background: rgba(12, 15, 24, 0.95);
+      border-bottom: 1px solid rgba(255, 106, 0, 0.25);
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+    .brand img { width: 42px; height: 42px; border-radius: 10px; border: 2px solid #ff6a00; }
+    .brand-text strong { display: block; font-size: 15px; letter-spacing: 0.6px; }
+    .brand-text span { font-size: 10px; color: #ff9d42; letter-spacing: 1px; }
+    .nav-btn {
+      background: linear-gradient(90deg, #ff5500, #ff8800);
+      color: #fff; text-decoration: none; font-size: 13px; font-weight: 700;
+      padding: 8px 14px; border-radius: 8px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      text-align: center; padding: 38px 20px 32px;
+      background: radial-gradient(circle at top, rgba(255, 85, 0, 0.28), #090b12 70%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-logo {
+      width: 96px; height: 96px; border-radius: 22px;
+      border: 3px solid #ff6a00; box-shadow: 0 0 28px rgba(255, 94, 0, 0.45);
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: 28px; font-weight: 900; letter-spacing: 1px;
+      background: linear-gradient(90deg, #ff6a00, #ffd000);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .hero p { font-size: 14px; color: #c7cede; max-width: 380px; margin: 0 auto 22px; }
+    .download-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      background: linear-gradient(135deg, #e62e00, #ff7b00);
+      color: #fff; text-decoration: none; font-size: 17px; font-weight: 800;
+      padding: 15px 32px; border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(255, 77, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .download-btn:active { transform: scale(0.97); }
+    .apk-meta { margin-top: 10px; font-size: 12px; color: #95a0b8; }
+    .web-link {
+      display: inline-block; margin-top: 14px; font-size: 13px;
+      color: #ff9d42; text-decoration: underline;
+    }
+
+    /* Sections */
+    .section { padding: 30px 18px; max-width: 520px; margin: 0 auto; }
+    .section-title { text-align: center; font-size: 22px; font-weight: 800; margin-bottom: 20px; }
+
+    /* Feature Slider Card */
+    .feature-card {
+      background: linear-gradient(180deg, #1b1320, #2b0f14);
+      border: 2px solid #ff5500; border-radius: 18px;
+      padding: 28px 20px; text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      min-height: 205px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    }
+    .feature-icon {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: rgba(255, 106, 0, 0.18); border: 2px solid #ff7b00;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin-bottom: 14px;
+    }
+    .feature-card h3 { font-size: 19px; color: #fff; margin-bottom: 6px; }
+    .feature-card p { font-size: 13px; color: #d3d8e6; max-width: 300px; }
+    .slider-controls {
+      display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px;
+    }
+    .arrow-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: #ffe3b8; color: #1b0f0a; font-size: 18px; font-weight: 900; cursor: pointer;
+    }
+    .dots { display: flex; gap: 8px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; background: #4a1d1f; cursor: pointer; }
+    .dot.active { background: #ff6a00; transform: scale(1.2); }
+
+    /* Modes Grid */
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .mode-box {
+      background: #131826; border: 1px solid rgba(255, 123, 0, 0.3);
+      border-radius: 12px; padding: 14px 8px; text-align: center;
+    }
+    .mode-box span { font-size: 24px; display: block; margin-bottom: 6px; }
+    .mode-box strong { font-size: 13px; display: block; color: #fff; }
+    .mode-box small { font-size: 11px; color: #9aa5be; }
+
+    /* Steps */
+    .steps { background: #111624; border-radius: 14px; padding: 18px; border: 1px solid rgba(255,255,255,0.08); }
+    .step-item { display: flex; gap: 12px; margin-bottom: 12px; font-size: 13px; color: #d5dceb; }
+    .step-item:last-child { margin-bottom: 0; }
+    .step-num {
+      min-width: 24px; height: 24px; border-radius: 50%;
+      background: #ff6a00; color: #fff; font-weight: 800; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Footer / About Us */
+    .footer {
+      margin-top: 12px; padding: 34px 20px 40px; text-align: center;
+      background: linear-gradient(180deg, #101422, #07090f);
+      border-top: 2px solid rgba(255, 106, 0, 0.35);
+    }
+    .footer img { width: 72px; height: 72px; border-radius: 16px; border: 2px solid #ff6a00; margin-bottom: 12px; }
+    .footer h2 { font-size: 20px; margin-bottom: 10px; }
+    .footer p { font-size: 13px; color: #b9c3d8; max-width: 420px; margin: 0 auto 18px; }
+    .policies { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 14px; }
+    .policy-link {
+      color: #ffd089; text-decoration: none; font-size: 14px; font-weight: 600;
+      cursor: pointer; background: none; border: none;
+    }
+    .copyright { margin-top: 24px; font-size: 11px; color: #6f7a94; }
+
+    /* Modal for Policies */
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.78); padding: 20px; align-items: center; justify-content: center;
+    }
+    .modal-box {
+      background: #141928; border: 1px solid #ff6a00; border-radius: 14px;
+      max-width: 420px; width: 100%; padding: 20px; text-align: left;
+    }
+    .modal-box h3 { color: #ff9d42; margin-bottom: 10px; }
+    .modal-box p { font-size: 13px; color: #d6dceb; margin-bottom: 16px; }
+    .close-btn {
+      width: 100%; padding: 10px; border: none; border-radius: 8px;
+      background: #ff6a00; color: #fff; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <nav class="navbar">
+    <a class="brand" href="#">
+      <img src="shivraj_esports_icon_512x512.png" alt="SHIVRAJ ESPORTS Logo" />
+      <div class="brand-text">
+        <strong>SHIVRAJ ESPORTS</strong>
+        <span>OFFICIAL TOURNAMENT ARENA</span>
+      </div>
+    </a>
+    <a class="nav-btn" href="app-release.apk" download="SHIVRAJ-ESPORTS.apk">Download</a>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <img class="hero-logo" src="shivraj_esports_icon_512x512.png" alt="SHIVRAJ ESPORTS" />
+    <h1>SHIVRAJ ESPORTS</h1>
+    <p>Daily Free Fire Custom Tournaments khelo, Per-Kill rewards kamao aur direct UPI withdrawal pao!</p>
+    <a class="download-btn" href="app-release.apk" download="SHIVRAJ-ESPORTS.apk">
+      ⬇ Download Now (APK)
+    </a>
+    <div class="apk-meta">Official Android App • Fast Download (~900 KB) • 100% Safe</div>
+    <a class="web-link" href="index.html">Ya seedha browser mein App kholein →</a>
+  </header>
+
+  <!-- Features Slider -->
+  <section class="section">
+    <h2 class="section-title">Features</h2>
+    <div class="feature-card">
+      <div class="feature-icon" id="fIcon">🎮</div>
+      <h3 id="fTitle">Daily Free Fire Matches</h3>
+      <p id="fDesc">Solo, Duo, Squad aur Lone Wolf matches roz naye slots aur low entry fee ke saath.</p>
+    </div>
+    <div class="slider-controls">
+      <button class="arrow-btn" onclick="changeSlide(-1)">‹</button>
+      <div class="dots" id="dots"></div>
+      <button class="arrow-btn" onclick="changeSlide(1)">›</button>
+    </div>
+  </section>
+
+  <!-- Supported Modes -->
+  <section class="section" style="padding-top: 6px;">
+    <h2 class="section-title">Tournament Modes</h2>
+    <div class="modes">
+      <div class="mode-box">
+        <span>🔥</span>
+        <strong>Free Fire BR</strong>
+        <small>Solo / Duo / Squad</small>
+      </div>
+      <div class="mode-box">
+        <span>⚔️</span>
+        <strong>Clash Squad</strong>
+        <small>4v4 Custom</small>
+      </div>
+      <div class="mode-box">
+        <span>🐺</span>
+        <strong>Lone Wolf</strong>
+        <small>1v1 Challenge</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- How to Install -->
+  <section class="section" style="padding-top: 6px;">
+    <h2 class="section-title">App Install Kaise Karein?</h2>
+    <div class="steps">
+      <div class="step-item"><div class="step-num">1</div><div>Upar <strong>Download Now (APK)</strong> button par tap karein.</div></div>
+      <div class="step-item"><div class="step-num">2</div><div>Download hone ke baad <strong>SHIVRAJ-ESPORTS.apk</strong> file open karein aur <strong>Install</strong> dabayein.</div></div>
+      <div class="step-item"><div class="step-num">3</div><div>App kholein, match join karein aur Room ID / Password ke saath khelna shuru karein!</div></div>
+    </div>
+  </section>
+
+  <!-- About Us & Policies -->
+  <footer class="footer">
+    <img src="shivraj_esports_icon_512x512.png" alt="SHIVRAJ ESPORTS" />
+    <h2>About Us</h2>
+    <p>
+      <strong>SHIVRAJ ESPORTS</strong> ek dedicated Free Fire mobile esports tournament platform hai.
+      Daily custom rooms, transparent per-kill rewards, strict anti-hack rules aur fast UPI withdrawals ke saath genuine gameplay ka maza lein.
+    </p>
+    <div class="policies">
+      <button class="policy-link" onclick="openPolicy('Privacy Policy', 'Hum sirf match registration, Room ID sharing aur prize payout ke liye aapki basic details (In-Game Name, UID aur UPI) use karte hain. Aapka data kisi third party ke saath share nahi kiya jaata.')">Privacy Policy</button>
+      <button class="policy-link" onclick="openPolicy('Fair Play Policy', 'Kisi bhi tarah ka hack, panel, script, teaming ya unfair gameplay sakht mana hai. Proof milne par hacker ko disqualify kiya jaata hai aur genuine players ko refund milta hai.')">Fair Play Policy</button>
+      <button class="policy-link" onclick="openPolicy('Terms & Conditions', 'Match start hone se pehle sahi Game UID enter karna player ki zimmedari hai. Room ID aur Password time par app mein update kiye jaate hain.')">Terms & Conditions</button>
+      <button class="policy-link" onclick="openPolicy('Refund & Cancellation Policy', 'Agar koi match technical reason ya admin ki wajah se cancel hota hai, toh entry fee aapke wallet mein refund kar di jaati hai. Hacker proof (screen recording) ke saath instant review aur refund support milta hai.')">Refund & Cancellation Policy</button>
+    </div>
+    <div class="copyright">© 2026 SHIVRAJ ESPORTS. All Rights Reserved.</div>
+  </footer>
+
+  <!-- Policy Popup -->
+  <div class="modal" id="policyModal" onclick="closePolicy()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <button class="close-btn" onclick="closePolicy()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = [
+      { icon: "🎮", title: "Daily Free Fire Matches", desc: "Solo, Duo, Squad aur Lone Wolf matches roz naye slots aur low entry fee ke saath." },
+      { icon: "🔑", title: "Instant Room ID & Password", desc: "Match shuru hone se pehle direct app ke andar Room ID aur Password mil jaata hai." },
+      { icon: "💸", title: "Fast UPI Withdrawals", desc: "Har kill aur win ka reward directly aapke UPI account mein fast transfer hota hai." },
+      { icon: "🛡️", title: "100% Hacker Refund Guarantee", desc: "Match mein hacker aane par screen recording ke saath WhatsApp par report karein aur refund paayein." }
+    ];
+    let current = 0;
+    const dotsEl = document.getElementById("dots");
+
+    function renderSlide() {
+      document.getElementById("fIcon").textContent = slides[current].icon;
+      document.getElementById("fTitle").textContent = slides[current].title;
+      document.getElementById("fDesc").textContent = slides[current].desc;
+      dotsEl.innerHTML = slides.map((_, i) =>
+        `<span class="dot ${i === current ? 'active' : ''}" onclick="goSlide(${i})"></span>`
+      ).join("");
+    }
+    function changeSlide(step) { current = (current + step + slides.length) % slides.length; renderSlide(); }
+    function goSlide(i) { current = i; renderSlide(); }
+    function openPolicy(title, text) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").textContent = text;
+      document.getElementById("policyModal").style.display = "flex";
+    }
+    function closePolicy() { document.getElementById("policyModal").style.display = "none"; }
+
+    renderSlide();
+    setInterval(() => changeSlide(1), 4000);
+  </script>
+</body>
+</html>
