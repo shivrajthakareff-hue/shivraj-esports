@@ -1168,7 +1168,8 @@ function goToQrStep() {
   const minD = Number(appConfig.minDeposit || 20);
   if (!amt || amt < minD) return toast('Minimum deposit is ₹' + minD, 'error');
   document.getElementById('qrPayAmt').textContent = amt;
-  const qrSrc = appConfig.qrImage || DEFAULT_QR;
+    const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=12&data=' + encodeURIComponent('upi://pay?pa=9130660983@ibl&pn=SHIVRAJ%20ESPORTS&am=' + amt + '&cu=INR');
+
   document.getElementById('qrDisplayImg').src = qrSrc;
   document.getElementById('downloadQrBtn').href = qrSrc;
   document.getElementById('depStep1').classList.add('hidden');
