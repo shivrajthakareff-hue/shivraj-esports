@@ -1367,6 +1367,92 @@ function closeModal(id) {
   });
 })();
 </script>
- 
+ <script>
+(function () {
+  var HOME_TAB = 'home';
+  var currentTab = HOME_TAB;
+  var tabStack = [];
+  var isBtnBack = false;
+
+  var style = document.createElement('style');
+  style.textContent =
+    '#seBackBtn{position:fixed;bottom:86px;left:max(14px,calc(50% - 246px));' +
+    'z-index:900;display:none;align-items:center;gap:6px;padding:9px 14px;' +
+    'border-radius:999px;background:#192234;color:#f3f6fc;' +
+    'border:1px solid #f97316;font-family:Inter,system-ui,sans-serif;' +
+    'font-size:13px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,0.45);' +
+    'cursor:pointer;-webkit-tap-highlight-color:transparent;}' +
+    '#seBackBtn:active{transform:scale(0.95);background:#25324b;}' +
+    '#seBackBtn.show{display:inline-flex;}';
+  document.head.appendChild(style);
+
+  var backBtn = document.createElement('button');
+  backBtn.id = 'seBackBtn';
+  backBtn.type = 'button';
+  backBtn.innerHTML = '&#8592; Back';
+  document.body.appendChild(backBtn);
+
+  function updateBackBtn() {
+    if (currentTab !== HOME_TAB) {
+      backBtn.classList.add('show');
+    } else {
+      backBtn.classList.remove('show');
+    }
+  }
+
+  var prevSwitchTab = window.switchTab;
+  if (typeof prevSwitchTab === 'function') {
+    window.switchTab = function (tab) {
+      prevSwitchTab.apply(this, arguments);
+      if (!tab) return;
+      if (!isBtnBack && tab !== currentTab) {
+        if (tab === HOME_TAB) {
+          tabStack = [];
+        } else {
+          tabStack.push(currentTab);
+        }
+      }
+      currentTab = tab;
+      updateBackBtn();
+    };
+  }
+
+  backBtn.addEventListener('click', function () {
+    var closeBtns = document.querySelectorAll('.close-x');
+    for (var i = 0; i < closeBtns.length; i++) {
+      var r = closeBtns[i].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        closeBtns[i].click();
+        return;
+      }
+    }
+    var prev = tabStack.length ? tabStack.pop() : HOME_TAB;
+    if (prev === currentTab) prev = HOME_TAB;
+    if (prev === HOME_TAB) tabStack = [];
+    if (typeof prevSwitchTab === 'function') {
+      isBtnBack = true;
+      prevSwitchTab(prev);
+      isBtnBack = false;
+    }
+    currentTab = prev;
+    updateBackBtn();
+  });
+
+  window.addEventListener('popstate', function (e) {
+    setTimeout(function () {
+      var fromHash = (location.hash || '').replace(/^#/, '');
+      var target = fromHash || ((e && e.state && e.state.seTab) ? e.state.seTab : HOME_TAB);
+      if (target === HOME_TAB) {
+        tabStack = [];
+      } else if (tabStack.length && tabStack[tabStack.length - 1] === target) {
+        tabStack.pop();
+      }
+      currentTab = target;
+      updateBackBtn();
+    }, 0);
+  });
+})();
+</script>
+
 </body>
 </html>
