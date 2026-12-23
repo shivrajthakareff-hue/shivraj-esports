@@ -1034,5 +1034,199 @@ async function adjustCoins(uid, name) {
   toast('Updated balance by ₹' + num, 'success');
 }
 </script>
+<script>
+(function () {
+  var REFERRAL_BONUS = 5;
+
+  // 1. Override approveDeposit: First approved Add Money par dono ko ₹5-₹5 Deposit Wallet mein
+  window.approveDeposit = async function (depId) {
+    if (!confirm('Verify you received this PhonePe payment before approving?')) return;
+    var depRef = db.collection('deposits').doc(depId);
+    try {
+      var depData = null;
+      var giveBonus = false;
+      var referrerUid = '';
+      var referredUserName = 'Friend';
+
+      await db.runTransaction(async function (tx) {
+        var dDoc = await tx.get(depRef);
+        if (!dDoc.exists) throw new Error('Deposit not found');
+        depData = dDoc.data();
+        if (depData.status !== 'pending') throw new Error('Already processed');
+
+        var uRef = db.collection('users').doc(depData.userId);
+        var uDoc = await tx.get(uRef);
+        if (!uDoc.exists) throw new Error('User not found');
+
+        var uData = uDoc.data() || {};
+        var refUid = String(uData.referredBy || '').trim();
+        var canReward = Boolean(
+          refUid &&
+          refUid !== depData.userId &&
+          uData.referralRewardClaimed !== true
+        );
+
+        var refRef = null;
+        var refDoc = null;
+        if (canReward) {
+          refRef = db.collection('users').doc(refUid);
+          refDoc = await tx.get(refRef);
+          if (!refDoc.exists) canReward = false;
+        }
+
+        var curDep = Number(uData.depositCoins || 0);
+        var depAmt = Number(depData.amount || 0);
+
+        if (canReward) {
+          giveBonus = true;
+          referrerUid = refUid;
+          referredUserName = uData.name || depData.userName || 'Friend';
+          var refCurDep = Number((refDoc.data() && refDoc.data().depositCoins) || 0);
+
+          tx.update(uRef, {
+            depositCoins: curDep + depAmt + REFERRAL_BONUS,
+            referralRewardClaimed: true,
+            referralRewardedAtMs: Date.now()
+          });
+          tx.update(refRef, {
+            depositCoins: refCurDep + REFERRAL_BONUS
+          });
+          tx.update(depRef, {
+            status: 'approved',
+            referralBonusApplied: true,
+            updatedAtMs: Date.now()
+          });
+        } else {
+          tx.update(uRef, {
+            depositCoins: curDep + depAmt
+          });
+          tx.update(depRef, {
+            status: 'approved',
+            updatedAtMs: Date.now()
+          });
+        }
+      });
+
+      await db.collection('transactions').add({
+        userId: depData.userId,
+        type: 'deposit',
+        amount: Number(depData.amount),
+        wallet: 'deposit',
+        title: 'Deposit Approved (UTR ' + depData.utr + ')',
+        createdAtMs: Date.now()
+      });
+
+      if (giveBonus) {
+        await db.collection('transactions').add({
+          userId: depData.userId,
+          type: 'referral',
+          amount: REFERRAL_BONUS,
+          wallet: 'deposit',
+          title: 'Referral Bonus (First Add Money)',
+          createdAtMs: Date.now()
+        });
+        await db.collection('transactions').add({
+          userId: referrerUid,
+          type: 'referral',
+          amount: REFERRAL_BONUS,
+          wallet: 'deposit',
+          title: 'Referral Bonus (' + referredUserName + ' First Add Money)',
+          createdAtMs: Date.now()
+        });
+        toast('₹' + depData.amount + ' approved + ₹5-₹5 Referral Bonus dono ke wallet mein add ho gaya!', 'success');
+      } else {
+        toast('₹' + depData.amount + ' added to player wallet!', 'success');
+      }
+    } catch (err) {
+      toast((err && err.message) ? err.message : 'Approval failed', 'error');
+    }
+  };
+
+  // 2. Show Referral Bonus tag on pending Deposit cards
+  window.renderDeposits = function () {
+    var f = document.getElementById('depFilter').value;
+    var list = f === 'pending' ? deposits.filter(function (d) { return d.status === 'pending'; }) : deposits;
+    var el = document.getElementById('depositsList');
+    if (!list.length) { el.innerHTML = '<div class="empty">No deposit requests found.</div>'; return; }
+
+    el.innerHTML = list.map(function (d) {
+      var bc = d.status === 'approved' ? 'b-green' : d.status === 'rejected' ? 'b-red' : 'b-gold';
+      var uObj = Array.isArray(users) ? users.find(function (u) { return u.id === d.userId; }) : null;
+      var willGetBonus = Boolean(
+        d.status === 'pending' &&
+        uObj &&
+        uObj.referredBy &&
+        uObj.referredBy !== d.userId &&
+        uObj.referralRewardClaimed !== true
+      );
+
+      var bonusBanner = willGetBonus
+        ? '<div style="background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:7px 10px;margin-bottom:9px;font-size:11px;color:#a7f3d0;">' +
+            '🎁 <strong>First Add Money Referral:</strong> Approve karte hi user &amp; referrer (' + esc(uObj.referredByCode || uObj.referredByName || 'Friend') + ') dono ko <strong>+₹5-₹5</strong> Deposit Wallet mein milenge.' +
+          '</div>'
+        : (d.referralBonusApplied
+          ? '<div style="font-size:11px;color:#34d399;margin-bottom:6px;">✓ ₹5-₹5 Referral Bonus Credited</div>'
+          : '');
+
+      return '<div class="card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">' +
+          '<div>' +
+            '<strong style="font-size:16px;color:var(--gold);">₹' + d.amount + '</strong> — <strong>' + esc(d.userName) + '</strong>' +
+            '<div style="font-size:12px;color:var(--muted);">📱 ' + esc(d.userMobile) + ' • ' + fmtTime(d.createdAtMs) + '</div>' +
+          '</div>' +
+          '<span class="badge ' + bc + '">' + esc(d.status) + '</span>' +
+        '</div>' +
+        bonusBanner +
+        '<div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+          '<span style="font-size:13px;">UTR: <strong style="letter-spacing:0.6px;color:#fff;">' + esc(d.utr) + '</strong></span>' +
+          '<button class="btn btn-dark btn-sm" onclick="copyText(\'' + esc(d.utr) + '\', \'UTR Copied\')">Copy</button>' +
+        '</div>' +
+        (d.status === 'pending'
+          ? '<div class="grid2">' +
+              '<button class="btn btn-green" onclick="approveDeposit(\'' + d.id + '\')">✓ Approve +₹' + d.amount + '</button>' +
+              '<button class="btn btn-red" onclick="rejectDeposit(\'' + d.id + '\')">✕ Reject</button>' +
+            '</div>'
+          : '<div style="font-size:11px;color:var(--muted);">Status: ' + esc(d.status) + (d.adminNote ? ' • ' + esc(d.adminNote) : '') + '</div>') +
+      '</div>';
+    }).join('');
+  };
+
+  // 3. Show Referral Code & Referred By in Users tab
+  window.renderUsers = function () {
+    var q = (document.getElementById('userSearch').value || '').toLowerCase();
+    var list = users.filter(function (u) {
+      return (u.name || '').toLowerCase().includes(q) ||
+        (u.mobile || '').includes(q) ||
+        (u.referralCode || '').toLowerCase().includes(q);
+    });
+    var el = document.getElementById('usersList');
+    if (!list.length) { el.innerHTML = '<div class="empty">No matching players.</div>'; return; }
+
+    el.innerHTML = list.map(function (u) {
+      var refInfo = u.referralCode ? ' • Code: <strong style="color:var(--gold);">' + esc(u.referralCode) + '</strong>' : '';
+      var byInfo = u.referredByCode
+        ? '<div style="font-size:11px;color:#93c5fd;margin-top:2px;">Ref By: ' + esc(u.referredByCode) +
+          (u.referralRewardClaimed ? ' <span style="color:#10b981;">(✓ ₹5 Paid)</span>' : ' <span style="color:#facc15;">(Pending Add Money)</span>') +
+          '</div>'
+        : '';
+      return '<div class="player-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        '<div>' +
+          '<strong>' + esc(u.name) + '</strong> <span style="color:var(--muted);">(' + esc(u.mobile) + ')</span>' +
+          '<div style="font-size:11px;margin-top:2px;">' +
+            'Dep: <strong style="color:#fff;">₹' + (u.depositCoins || 0) + '</strong> • ' +
+            'Win: <strong style="color:var(--green);">₹' + (u.winningCoins || 0) + '</strong> • ' +
+            'UID: ' + esc(u.gameUid || '-') + refInfo +
+          '</div>' +
+          byInfo +
+        '</div>' +
+        '<button class="btn btn-dark btn-sm" onclick="adjustCoins(\'' + u.id + '\', \'' + esc(u.name) + '\')">± Coins</button>' +
+      '</div>';
+    }).join('');
+
+    if (typeof window.renderDeposits === 'function') window.renderDeposits();
+  };
+})();
+</script>
+  
 </body>
 </html>
