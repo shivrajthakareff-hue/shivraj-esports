@@ -1796,6 +1796,302 @@ function closeModal(id) {
   }
 })();
 </script>
+<script>
+(function () {
+  var style = document.createElement('style');
+  style.textContent =
+    '.bottom-nav{grid-template-columns:repeat(5,1fr) !important;padding:6px 2px 9px !important;}' +
+    '.nav-btn{font-size:10px !important;}' +
+    '#nav-earn{position:relative;}' +
+    '#nav-earn .earn-pill{width:40px;height:40px;margin-top:-22px;margin-bottom:2px;border-radius:12px;' +
+    'transform:rotate(45deg);background:linear-gradient(135deg,#f97316,#ea580c);' +
+    'border:2px solid #080c16;display:flex;align-items:center;justify-content:center;' +
+    'box-shadow:0 4px 16px rgba(249,115,22,0.5);}' +
+    '#nav-earn .earn-pill span{transform:rotate(-45deg);font-size:18px;color:#fff;}' +
+    '#nav-earn.active{color:#f97316;}' +
+    '.se-ref-hero{background:linear-gradient(180deg,#1a1f3c 0%,#111827 65%,#080c16 100%);' +
+    'border:1px solid #25324b;border-radius:20px;padding:18px 14px 20px;text-align:center;margin-bottom:14px;}' +
+    '.se-ref-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}' +
+    '.se-ref-icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid #2d3d59;' +
+    'background:#192234;color:#f3f6fc;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;}' +
+    '.se-ref-title{font-family:Rajdhani,sans-serif;font-size:28px;font-weight:700;color:#fff;letter-spacing:1px;}' +
+    '.se-ref-sub{font-size:13px;color:#cbd5e1;line-height:1.45;max-width:320px;margin:0 auto 18px;}' +
+    '.se-ref-sub b{color:#facc15;}' +
+    '.se-code-box{border:2px dashed #f97316;background:rgba(249,115,22,0.08);border-radius:14px;' +
+    'padding:14px 16px;max-width:290px;margin:0 auto 8px;display:flex;align-items:center;' +
+    'justify-content:space-between;cursor:pointer;}' +
+    '.se-code-val{flex:1;font-family:Rajdhani,sans-serif;font-size:28px;font-weight:700;' +
+    'letter-spacing:2px;color:#fff;text-align:center;}' +
+    '.se-code-div{width:1.5px;height:28px;background:rgba(249,115,22,0.45);margin:0 12px;}' +
+    '.se-code-copy{font-size:20px;color:#f97316;}' +
+    '.se-ref-tap{font-size:11px;color:#94a3b8;margin-bottom:14px;}' +
+    '.se-ref-steps{display:flex;align-items:center;justify-content:space-between;gap:4px;' +
+    'background:rgba(8,12,22,0.6);border:1px solid #25324b;border-radius:14px;padding:12px 8px;margin-top:14px;}' +
+    '.se-ref-step{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#e2e8f0;}' +
+    '.se-ref-step .sico{font-size:20px;}' +
+    '.se-ref-arr{color:#f97316;font-weight:800;font-size:16px;}' +
+    '.se-ref-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}' +
+    '.se-ref-stat{background:#111827;border:1px solid #25324b;border-radius:13px;padding:11px;text-align:center;}' +
+    '.se-ref-stat small{display:block;font-size:11px;color:#94a3b8;margin-bottom:2px;}' +
+    '.se-ref-stat strong{font-size:20px;font-weight:800;color:#fff;}';
+  document.head.appendChild(style);
+
+  // 1. Add Referral Code input on Register form
+  var regForm = document.getElementById('regForm');
+  var regSubmitBtn = document.getElementById('regSubmitBtn');
+  if (regForm && regSubmitBtn && !document.getElementById('regRefCode')) {
+    var refField = document.createElement('div');
+    refField.className = 'field';
+    refField.innerHTML =
+      '<label>Referral Code (Optional — First Add Money par ₹5 Bonus)</label>' +
+      '<input type="text" id="regRefCode" placeholder="e.g. SHIV7015" maxlength="12" style="text-transform:uppercase;" autocomplete="off" />';
+    regForm.insertBefore(refField, regSubmitBtn);
+  }
+
+  // Auto-fill ?ref=CODE from invite link
+  try {
+    var urlParams = new URLSearchParams(window.location.search);
+    var urlRef = (urlParams.get('ref') || '').trim().toUpperCase();
+    if (urlRef && document.getElementById('regRefCode')) {
+      document.getElementById('regRefCode').value = urlRef;
+      if (typeof switchAuthMode === 'function') switchAuthMode('register');
+    }
+  } catch (e) {}
+
+  // Helper to generate code like SHIV7015
+  function makeRefCode(name, mobile) {
+    var letters = String(name || '').replace(/[^a-zA-Z]/g, '').toUpperCase();
+    var prefix = (letters + 'SHIV').slice(0, 4);
+    var digits = String(mobile || '').replace(/[^0-9]/g, '').slice(-4);
+    if (digits.length < 4) digits = String(Math.floor(1000 + Math.random() * 9000));
+    return prefix + digits;
+  }
+
+  // 2. Override handleRegister to save referral code & referredBy
+  window.handleRegister = async function (e) {
+    e.preventDefault();
+    var name = document.getElementById('regName').value.trim();
+    var mob = document.getElementById('regMobile').value.trim().replace(/[^0-9]/g, '');
+    var gameUid = document.getElementById('regUid').value.trim();
+    var pass = document.getElementById('regPass').value;
+    var refInput = (document.getElementById('regRefCode') ? document.getElementById('regRefCode').value : '').trim().toUpperCase();
+
+    if (!name) return toast('Enter your name', 'error');
+    if (mob.length !== 10) return toast('Enter valid 10-digit mobile number', 'error');
+    if (pass.length < 6) return toast('Password must be at least 6 characters', 'error');
+
+    var btn = document.getElementById('regSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Creating account...';
+
+    try {
+      var cred = await auth.createUserWithEmailAndPassword(mob + '@shivrajesports.app', pass);
+      var myCode = makeRefCode(name, mob);
+
+      var referredBy = '';
+      var referredByCode = '';
+      var referredByName = '';
+
+      if (refInput) {
+        try {
+          var refSnap = await db.collection('users').where('referralCode', '==', refInput).limit(1).get();
+          if (!refSnap.empty && refSnap.docs[0].id !== cred.user.uid) {
+            referredBy = refSnap.docs[0].id;
+            referredByCode = refInput;
+            referredByName = (refSnap.docs[0].data() && refSnap.docs[0].data().name) ? refSnap.docs[0].data().name : 'Player';
+          }
+        } catch (errRef) {}
+      }
+
+      await db.collection('users').doc(cred.user.uid).set({
+        uid: cred.user.uid,
+        name: name,
+        mobile: mob,
+        gameUid: gameUid,
+        depositCoins: 0,
+        winningCoins: 0,
+        matchesPlayed: 0,
+        totalWon: 0,
+        referralCode: myCode,
+        referredBy: referredBy,
+        referredByCode: referredByCode,
+        referredByName: referredByName,
+        referralRewardClaimed: false,
+        createdAtMs: Date.now()
+      }, { merge: true });
+
+      if (referredBy) {
+        toast('Account created! Code ' + referredByCode + ' applied (First Add Money par ₹5-₹5 milenge)', 'success');
+      } else if (refInput) {
+        toast('Account created! (Invalid referral code ignored)', 'success');
+      } else {
+        toast('Account created successfully!', 'success');
+      }
+    } catch (err) {
+      toast(err.code === 'auth/email-already-in-use' ? 'This mobile number is already registered. Please Login.' : err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+    }
+  };
+
+  // 3. Inject EARN tab page inside #mainApp
+  var mainApp = document.getElementById('mainApp');
+  var profSec = document.getElementById('tab-profile');
+  if (mainApp && !document.getElementById('tab-earn')) {
+    var earnSec = document.createElement('section');
+    earnSec.id = 'tab-earn';
+    earnSec.className = 'page hidden';
+    earnSec.innerHTML =
+      '<div class="se-ref-hero">' +
+        '<div class="se-ref-top">' +
+          '<button type="button" class="se-ref-icon-btn" onclick="switchTab(\'home\')" title="Back">&#8592;</button>' +
+          '<div class="se-ref-title">REFER A FRIEND</div>' +
+          '<button type="button" class="se-ref-icon-btn" onclick="seShareReferral()" title="Share">&#128228;</button>' +
+        '</div>' +
+        '<p class="se-ref-sub">Apna code doston ko share karo. Jab wo aapke code se signup karke <b>pehli baar Add Money</b> karenge, dono ke wallet mein <b>₹5-₹5</b> add honge!</p>' +
+        '<div class="se-code-box" onclick="seCopyMyRefCode()">' +
+          '<div class="se-code-val" id="seMyRefCode">LOADING</div>' +
+          '<div class="se-code-div"></div>' +
+          '<div class="se-code-copy">&#128203;</div>' +
+        '</div>' +
+        '<div class="se-ref-tap">Tap to copy code</div>' +
+        '<button type="button" class="btn btn-green" onclick="seShareReferral()">&#128172; Share Code on WhatsApp</button>' +
+        '<div class="se-ref-steps">' +
+          '<div class="se-ref-step"><span class="sico">&#128100;</span><span>User Register</span></div>' +
+          '<div class="se-ref-arr">&rsaquo;</div>' +
+          '<div class="se-ref-step"><span class="sico">&#128179;</span><span>Add Money</span></div>' +
+          '<div class="se-ref-arr">&rsaquo;</div>' +
+          '<div class="se-ref-step"><span class="sico">&#127942;</span><span>Get ₹5 Each</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="se-ref-stats">' +
+        '<div class="se-ref-stat"><small>Total Referrals</small><strong id="seRefCount">0</strong></div>' +
+        '<div class="se-ref-stat"><small>Referral Earned</small><strong style="color:#10b981;">₹<span id="seRefEarned">0</span></strong></div>' +
+      '</div>' +
+      '<h3 class="brand-font" style="font-size:22px;text-align:center;margin:6px 0 10px;">My Referrals</h3>' +
+      '<div id="seMyRefList"><div class="empty-box">No Data Found</div></div>';
+
+    if (profSec && profSec.parentNode) profSec.parentNode.insertBefore(earnSec, profSec.nextSibling);
+    else mainApp.appendChild(earnSec);
+  }
+
+  // 4. Inject EARN button in Bottom Navigation (middle position)
+  var nav = document.querySelector('.bottom-nav');
+  var navWallet = document.getElementById('nav-wallet');
+  if (nav && !document.getElementById('nav-earn')) {
+    var earnBtn = document.createElement('button');
+    earnBtn.className = 'nav-btn';
+    earnBtn.id = 'nav-earn';
+    earnBtn.type = 'button';
+    earnBtn.setAttribute('onclick', "switchTab('earn')");
+    earnBtn.innerHTML = '<div class="earn-pill"><span>&#129689;</span></div>EARN';
+    if (navWallet) nav.insertBefore(earnBtn, navWallet);
+    else nav.appendChild(earnBtn);
+  }
+
+  // 5. Hook switchTab & observe other tabs so Back button also hides EARN cleanly
+  var origSwitchTab = window.switchTab;
+  window.switchTab = function (tab) {
+    if (typeof origSwitchTab === 'function') origSwitchTab.apply(this, arguments);
+    var es = document.getElementById('tab-earn');
+    var eb = document.getElementById('nav-earn');
+    if (es) es.classList.toggle('hidden', tab !== 'earn');
+    if (eb) eb.classList.toggle('active', tab === 'earn');
+  };
+
+  ['tab-home', 'tab-my', 'tab-wallet', 'tab-profile'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    new MutationObserver(function () {
+      if (!el.classList.contains('hidden')) {
+        var es = document.getElementById('tab-earn');
+        var eb = document.getElementById('nav-earn');
+        if (es) es.classList.add('hidden');
+        if (eb) eb.classList.remove('active');
+      }
+    }).observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  // 6. Copy & WhatsApp Share functions
+  var currentRefCode = '';
+  window.seCopyMyRefCode = function () {
+    if (!currentRefCode) return toast('Loading your code...', 'error');
+    copyText(currentRefCode, 'Referral Code Copied: ' + currentRefCode);
+  };
+
+  window.seShareReferral = function () {
+    if (!currentRefCode) return toast('Loading your code...', 'error');
+    var appLink = 'https://shivrajthakareff-hue.github.io/shivraj-esports/?ref=' + encodeURIComponent(currentRefCode);
+    var msg =
+      '🔥 SHIVRAJ ESPORTS par daily Free Fire Tournaments khelo (BR Solo ₹7, BR Duo ₹15, 100% Hacker Refund)!\n\n' +
+      'Mera Referral Code use karo: ' + currentRefCode + '\n' +
+      'Signup karke pehli baar Add Money karte hi hum dono ke wallet mein ₹5-₹5 instant add honge! 🪙\n\n' +
+      'Join Now: ' + appLink;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  };
+
+  // 7. Live listeners for user's referralCode and My Referrals list
+  var unsubRefUser = null;
+  var unsubRefList = null;
+  var generatingCode = false;
+
+  auth.onAuthStateChanged(function (user) {
+    if (unsubRefUser) { unsubRefUser(); unsubRefUser = null; }
+    if (unsubRefList) { unsubRefList(); unsubRefList = null; }
+    currentRefCode = '';
+
+    if (!user) return;
+
+    unsubRefUser = db.collection('users').doc(user.uid).onSnapshot(function (doc) {
+      if (!doc.exists) return;
+      var d = doc.data() || {};
+      if (d.referralCode) {
+        currentRefCode = d.referralCode;
+        var el = document.getElementById('seMyRefCode');
+        if (el) el.textContent = currentRefCode;
+      } else if (!generatingCode) {
+        generatingCode = true;
+        var newCode = makeRefCode(d.name || 'SHIV', d.mobile || '');
+        db.collection('users').doc(user.uid).update({ referralCode: newCode })
+          .catch(function () {})
+          .finally(function () { generatingCode = false; });
+      }
+    });
+
+    unsubRefList = db.collection('users').where('referredBy', '==', user.uid).onSnapshot(function (snap) {
+      var list = snap.docs.map(function (d) { return d.data(); });
+      list.sort(function (a, b) { return (b.createdAtMs || 0) - (a.createdAtMs || 0); });
+
+      var earnedCount = list.filter(function (u) { return u.referralRewardClaimed === true; }).length;
+      var cEl = document.getElementById('seRefCount');
+      var eEl = document.getElementById('seRefEarned');
+      var lEl = document.getElementById('seMyRefList');
+      if (cEl) cEl.textContent = list.length;
+      if (eEl) eEl.textContent = earnedCount * 5;
+      if (!lEl) return;
+
+      if (!list.length) {
+        lEl.innerHTML = '<div class="empty-box">No Data Found<br/><small>Apna code doston ko bhejo aur ₹5-₹5 kamao!</small></div>';
+        return;
+      }
+
+      lEl.innerHTML = list.map(function (u) {
+        var done = u.referralRewardClaimed === true;
+        return '<div class="list-item">' +
+          '<div>' +
+            '<h5>' + esc(u.name || 'Player') + '</h5>' +
+            '<p>Joined: ' + fmtTime(u.createdAtMs) + '</p>' +
+          '</div>' +
+          '<span class="badge ' + (done ? 'badge-green' : 'badge-gold') + '">' +
+            (done ? '✓ ₹5 Added' : 'Pending (Add Money)') +
+          '</span>' +
+        '</div>';
+      }).join('');
+    });
+  });
+})();
+</script>
 
 </body>
 </html>
