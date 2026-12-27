@@ -2683,6 +2683,38 @@ function closeModal(id) {
   updateCounts();
 })();
 </script>
+<script>
+(function () {
+  var origRender = window.renderMatches;
+  if (typeof origRender !== 'function') return;
+
+  window.renderMatches = function () {
+    var cat = String(window.activeCategory || '').trim().toLowerCase();
+    var backup = null;
+
+    if (Array.isArray(window.allMatches) && cat) {
+      backup = window.allMatches;
+      window.allMatches = backup.filter(function (m) {
+        var c = String(m.category || '').trim().toLowerCase();
+        var t = String(m.title || '').toLowerCase();
+        var isHead = t.indexOf('head') !== -1 || t.indexOf('only head') !== -1 || c.indexOf('head') !== -1;
+
+        if (cat === 'cs only head') return c === 'cs only head' || (c === 'clash squad' && isHead);
+        if (cat === 'lw only head') return c === 'lw only head' || (c === 'lone wolf' && isHead);
+        if (cat === 'clash squad') return c === 'clash squad' && !isHead;
+        if (cat === 'lone wolf') return c === 'lone wolf' && !isHead;
+        return c === cat;
+      });
+    }
+
+    try {
+      return origRender.apply(this, arguments);
+    } finally {
+      if (backup) window.allMatches = backup;
+    }
+  };
+})();
+</script>
 
 </body>
 </html>
