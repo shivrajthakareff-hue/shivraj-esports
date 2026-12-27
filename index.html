@@ -1588,7 +1588,194 @@ function closeModal(id) {
   });
 })();
 </script>
- 
+ <script>
+(function () {
+  var css = document.createElement('style');
+  css.textContent =
+    '.se-vr-btn{width:100%;margin-top:10px;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(249,115,22,0.3);}' +
+    '.se-vr-btn:active{transform:scale(0.98);}' +
+    '#seResultScreen{display:none;position:fixed;inset:0;z-index:9350;background:linear-gradient(180deg,#0f172a 0%,#080c16 100%);color:#f3f6fc;overflow-y:auto;padding:0 14px 40px;max-width:520px;margin:0 auto;font-family:Inter,system-ui,sans-serif;}' +
+    '.se-rs-top{position:sticky;top:0;z-index:5;background:rgba(11,17,32,0.96);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px 0;margin-bottom:8px;border-bottom:1px solid #25324b;}' +
+    '.se-rs-back{position:absolute;left:0;width:36px;height:36px;border-radius:50%;border:1px solid #334155;background:#192234;color:#fff;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;}' +
+    '.se-rs-head{text-align:center;margin:10px 0 14px;}' +
+    '.se-rs-title{font-weight:800;font-size:15px;color:#fff;text-transform:uppercase;line-height:1.3;}' +
+    '.se-rs-date{font-size:12.5px;color:#94a3b8;margin-top:4px;font-weight:600;}' +
+    '.se-rs-sum{background:#111827;border:1px solid #25324b;border-radius:14px;padding:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;}' +
+    '.se-rs-scol{text-align:center;}' +
+    '.se-rs-stag{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-size:11px;font-weight:700;padding:6px 4px;border-radius:8px;margin-bottom:7px;white-space:nowrap;}' +
+    '.se-rs-sval{font-weight:800;font-size:14.5px;color:#facc15;}' +
+    '.se-rs-pill-wrap{text-align:center;margin:18px 0 12px;}' +
+    '.se-rs-pill{display:inline-block;padding:8px 26px;border-radius:10px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-weight:800;font-size:14px;box-shadow:0 4px 16px rgba(249,115,22,0.35);}' +
+    '.se-rs-pill.full{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 4px 16px rgba(37,99,235,0.35);}' +
+    '.se-rs-cols{display:grid;grid-template-columns:46px 1fr 52px 86px;align-items:center;padding:0 12px 8px;font-size:12px;font-weight:700;color:#94a3b8;}' +
+    '.se-rs-row{display:grid;grid-template-columns:46px 1fr 52px 86px;align-items:center;background:#111827;border:1px solid #334155;border-radius:14px;padding:10px 12px;margin-bottom:9px;}' +
+    '.se-rs-row.win1{background:linear-gradient(135deg,rgba(250,204,21,0.14),rgba(249,115,22,0.10));border:1.5px solid #facc15;}' +
+    '.se-rs-pos{width:30px;height:30px;border-radius:50%;background:#fff;color:#080c16;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;}' +
+    '.se-rs-row.win1 .se-rs-pos{background:#facc15;color:#080c16;}' +
+    '.se-rs-name{font-weight:700;font-size:13.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px;}' +
+    '.se-rs-kills{font-weight:700;font-size:13.5px;color:#e2e8f0;text-align:center;}' +
+    '.se-rs-amt{text-align:center;padding:5px 8px;border-radius:999px;border:1px solid #475569;font-weight:800;font-size:12.5px;color:#cbd5e1;white-space:nowrap;}' +
+    '.se-rs-amt.won{border-color:#10b981;background:rgba(16,185,129,0.15);color:#10b981;}' +
+    '.se-rs-empty{text-align:center;color:#94a3b8;background:#111827;border:1px dashed #334155;border-radius:12px;padding:16px;font-size:13px;}';
+  document.head.appendChild(css);
+
+  var scr = document.createElement('div');
+  scr.id = 'seResultScreen';
+  document.body.appendChild(scr);
+
+  var activeResId = null;
+
+  function escH(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function getMatch(id) {
+    try { return (allMatches || []).find(function (x) { return x.id === id; }); }
+    catch (e) { return null; }
+  }
+
+  function isRankOne(rank) {
+    var r = String(rank || '').trim().toLowerCase();
+    return r === '1' || r === '#1' || r === '1st' || r === 'winner' || r === 'booyah';
+  }
+
+  function getSortedPlayers(m) {
+    var arr = [];
+    if (m && m.participants && typeof m.participants === 'object') {
+      Object.values(m.participants).forEach(function (p) {
+        arr.push({
+          ign: p.ign || p.name || 'Player',
+          kills: Number(p.kills || 0),
+          won: Number(p.winning || p.won || p.prize || p.winAmount || 0),
+          rank: p.rank || '',
+          slotNo: Number(p.slotNo || 999)
+        });
+      });
+    }
+    arr.sort(function (a, b) {
+      var a1 = isRankOne(a.rank) ? 1 : 0;
+      var b1 = isRankOne(b.rank) ? 1 : 0;
+      if (b1 !== a1) return b1 - a1;
+      if (b.won !== a.won) return b.won - a.won;
+      if (b.kills !== a.kills) return b.kills - a.kills;
+      return a.slotNo - b.slotNo;
+    });
+    return arr;
+  }
+
+  function makeRow(pos, p, isWinner) {
+    var amtCls = p.won > 0 ? 'se-rs-amt won' : 'se-rs-amt';
+    return '<div class="se-rs-row' + (isWinner ? ' win1' : '') + '">' +
+      '<div class="se-rs-pos">' + pos + '</div>' +
+      '<div class="se-rs-name">' + escH(p.ign) + '</div>' +
+      '<div class="se-rs-kills">' + p.kills + '</div>' +
+      '<div class="' + amtCls + '">₹ ' + p.won + '</div>' +
+    '</div>';
+  }
+
+  function closeResult() {
+    scr.style.display = 'none';
+    document.body.style.overflow = '';
+    activeResId = null;
+  }
+  window.closeMatchResult = closeResult;
+
+  function renderResult() {
+    var m = getMatch(activeResId);
+    if (!m) return closeResult();
+
+    var players = getSortedPlayers(m);
+    var winners = [];
+    var others = [];
+
+    if (players.length) {
+      var explicitRank1 = players.filter(function (p) { return isRankOne(p.rank); });
+      if (explicitRank1.length) {
+        winners = explicitRank1;
+        others = players.filter(function (p) { return !isRankOne(p.rank); });
+      } else if (players[0].won > 0 || players[0].kills > 0) {
+        winners = [players[0]];
+        others = players.slice(1);
+      } else {
+        others = players;
+      }
+    }
+
+    var dateLine = (m.matchDate ? m.matchDate : '') + (m.matchTime ? (m.matchDate ? ' • ' : '') + m.matchTime : '');
+
+    var winHtml = winners.length
+      ? winners.map(function (w, i) { return makeRow(i + 1, w, true); }).join('')
+      : '<div class="se-rs-empty">Result abhi update ho raha hai...</div>';
+
+    var fullHtml = others.length
+      ? others.map(function (p, i) { return makeRow(i + 1, p, false); }).join('')
+      : (winners.length ? '<div class="se-rs-empty">Baaki koi players nahi hain.</div>' : '<div class="se-rs-empty">Is match mein koi player joined nahi hai.</div>');
+
+    var colHead = '<div class="se-rs-cols"><span>Pos</span><span>Player Name</span><span style="text-align:center;">Kills</span><span style="text-align:center;">Winnings</span></div>';
+
+    scr.innerHTML =
+      '<div class="se-rs-top">' +
+        '<button type="button" class="se-rs-back close-x" onclick="closeMatchResult()">&#8592;</button>' +
+        '<div style="font-weight:800;font-size:17px;">Match Result</div>' +
+      '</div>' +
+      '<div class="se-rs-head">' +
+        '<div class="se-rs-title">' + escH(m.title) + '</div>' +
+        (dateLine ? '<div class="se-rs-date">' + escH(dateLine) + '</div>' : '') +
+      '</div>' +
+      '<div class="se-rs-sum">' +
+        '<div class="se-rs-scol"><div class="se-rs-stag">🏆 Prize Pool</div><div class="se-rs-sval">₹ ' + (m.prizePool || 0) + '</div></div>' +
+        '<div class="se-rs-scol"><div class="se-rs-stag">🎯 Per Kill</div><div class="se-rs-sval" style="color:#10b981;">₹ ' + (m.perKill || 0) + '</div></div>' +
+        '<div class="se-rs-scol"><div class="se-rs-stag">🎟️ Entry Fee</div><div class="se-rs-sval" style="color:#fff;">₹ ' + (m.entryFee || 0) + '</div></div>' +
+      '</div>' +
+      '<div class="se-rs-pill-wrap"><span class="se-rs-pill">#1 Winner</span></div>' +
+      colHead + winHtml +
+      '<div class="se-rs-pill-wrap"><span class="se-rs-pill full">Full Result</span></div>' +
+      colHead + fullHtml;
+  }
+
+  function openResult(id) {
+    activeResId = id;
+    renderResult();
+    scr.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+  }
+  window.openMatchResult = openResult;
+
+  if (typeof window.buildMatchCard === 'function') {
+    var origCard = window.buildMatchCard;
+    window.buildMatchCard = function (m) {
+      var html = origCard.apply(this, arguments);
+      if (!m || !m.id) return html;
+      var hasWin = m.participants && Object.values(m.participants).some(function (p) { return Number(p.winning || 0) > 0; });
+      if (m.status === 'completed' || hasWin) {
+        var btn = '<button type="button" class="se-vr-btn" data-view-result="' + m.id + '">🏆 View Result</button>';
+        html = html.replace(/<\/div>\s*$/i, btn + '</div>');
+      }
+      return html;
+    };
+  }
+
+  if (typeof window.renderMatches === 'function') {
+    var origRender = window.renderMatches;
+    window.renderMatches = function () {
+      origRender.apply(this, arguments);
+      if (activeResId) renderResult();
+    };
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-view-result]');
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openResult(btn.getAttribute('data-view-result'));
+    }
+  });
+})();
+</script>
+
  <script>
 (function () {
   if (!history.state || !history.state.seTab) {
