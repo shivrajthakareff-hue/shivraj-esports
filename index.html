@@ -2647,7 +2647,8 @@ function closeModal(id) {
     var totalEl = document.getElementById('seTotalLive');
     if (totalEl) totalEl.textContent = active.length + ' Live';
     GAMES.forEach(function (g) {
-      var cnt = active.filter(function (m) { return m.category === g.cat; }).length;
+      var cnt = active.filter(function (m) { var c = String(m.category || '').trim().toLowerCase(); var t = String(m.title || '').toLowerCase(); var h = c.indexOf('head') !== -1 || t.indexOf('head') !== -1; if (g.cat === 'CS Only Head') return c === 'cs only head' || (c === 'clash squad' && h); if (g.cat === 'LW Only Head') return c === 'lw only head' || (c === 'lone wolf' && h); if (g.cat === 'Clash Squad') return c === 'clash squad' && !h; if (g.cat === 'Lone Wolf') return c === 'lone wolf' && !h; return m.category === g.cat; }).length;
+
       var el = gridWrap.querySelector('[data-se-cnt="' + g.cat + '"]');
       if (el) el.textContent = cnt > 0 ? cnt + ' Live' : '0';
     });
@@ -2684,11 +2685,12 @@ function closeModal(id) {
 })();
 </script>
 <script>
+  
 (function () {
   function isHeadText(txt) {
     var s = String(txt || '').toLowerCase();
     return s.indexOf('only head') !== -1 || s.indexOf('headshot') !== -1 || s.indexOf('head') !== -1;
-  }
+
 
   function currentCat() {
     try {
