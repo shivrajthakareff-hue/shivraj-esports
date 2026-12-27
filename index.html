@@ -2685,34 +2685,56 @@ function closeModal(id) {
 </script>
 <script>
 (function () {
-  var origRender = window.renderMatches;
-  if (typeof origRender !== 'function') return;
+  function isHeadText(txt) {
+    var s = String(txt || '').toLowerCase();
+    return s.indexOf('only head') !== -1 || s.indexOf('headshot') !== -1 || s.indexOf('head') !== -1;
+  }
 
-  window.renderMatches = function () {
-    var cat = String(window.activeCategory || '').trim().toLowerCase();
-    var backup = null;
-
-    if (Array.isArray(window.allMatches) && cat) {
-      backup = window.allMatches;
-      window.allMatches = backup.filter(function (m) {
-        var c = String(m.category || '').trim().toLowerCase();
-        var t = String(m.title || '').toLowerCase();
-        var isHead = t.indexOf('head') !== -1 || t.indexOf('only head') !== -1 || c.indexOf('head') !== -1;
-
-        if (cat === 'cs only head') return c === 'cs only head' || (c === 'clash squad' && isHead);
-        if (cat === 'lw only head') return c === 'lw only head' || (c === 'lone wolf' && isHead);
-        if (cat === 'clash squad') return c === 'clash squad' && !isHead;
-        if (cat === 'lone wolf') return c === 'lone wolf' && !isHead;
-        return c === cat;
-      });
-    }
-
+  function currentCat() {
     try {
-      return origRender.apply(this, arguments);
-    } finally {
-      if (backup) window.allMatches = backup;
+      if (window.activeCategory) return String(window.activeCategory).trim().toLowerCase();
+    } catch (e) {}
+    var bar = document.getElementById('seCatTitle');
+    return bar ? String(bar.textContent || '').trim().toLowerCase() : '';
+  }
+
+  function enforceHeadBodySplit() {
+    var cat = currentCat();
+    if (!cat) return;
+
+    var listEl = document.getElementById('matchesList');
+    if (!listEl) return;
+
+    var cards = listEl.children;
+    if (!cards || !cards.length) return;
+
+    var wantHead = (cat === 'cs only head' || cat === 'lw only head');
+    var wantBody = (cat === 'clash squad' || cat === 'lone wolf');
+    if (!wantHead && !wantBody) return;
+
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var text = card.innerText || card.textContent || '';
+      var hasHead = isHeadText(text);
+      var show = wantHead ? hasHead : !hasHead;
+      card.style.display = show ? '' : 'none';
     }
-  };
+  }
+
+  var listContainer = document.getElementById('matchesList');
+  if (listContainer && typeof MutationObserver !== 'undefined') {
+    var obs = new MutationObserver(function () {
+      enforceHeadBodySplit();
+    });
+    obs.observe(listContainer, { childList: true, subtree: true });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-se-cat]') || e.target.closest('.status-tabs') || e.target.closest('.chip')) {
+      setTimeout(enforceHeadBodySplit, 80);
+      setTimeout(enforceHeadBodySplit, 300);
+    }
+  });
 })();
 </script>
 
