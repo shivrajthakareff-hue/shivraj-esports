@@ -2540,6 +2540,149 @@ function closeModal(id) {
   });
 })();
 </script>
+<script>
+(function () {
+  var GAMES = [
+    { cat: 'Free Fire BR', title: 'FREE FIRE BR',       tag: 'BR',       tagBg: '#ea580c', img: 'ff-br' },
+    { cat: 'Clash Squad',  title: 'CLASH SQUAD (BODY)', tag: 'BODY',     tagBg: '#2563eb', img: 'clash-squad' },
+    { cat: 'CS Only Head', title: 'CS ONLY HEAD',       tag: 'ONLY HEAD',tagBg: '#059669', img: 'cs-head' },
+    { cat: 'Lone Wolf',    title: 'LONE WOLF (BODY)',   tag: 'BODY',     tagBg: '#2563eb', img: 'lone-wolf' },
+    { cat: 'LW Only Head', title: 'LW ONLY HEAD',       tag: 'ONLY HEAD',tagBg: '#059669', img: 'lw-head' },
+    { cat: 'BGMI',         title: 'BGMI',               tag: 'BGMI',     tagBg: '#d97706', img: 'bgmi' }
+  ];
+
+  var oldGrid = document.getElementById('seHomeGridWrap');
+  if (oldGrid) oldGrid.remove();
+  var oldBar = document.getElementById('seCatTopBar');
+  if (oldBar) oldBar.remove();
+
+  var css = document.createElement('style');
+  css.textContent =
+    '#seHomeGridWrap{margin:6px 0 18px;}' +
+    '.se-hg-head{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 12px;}' +
+    '.se-hg-head h3{margin:0;font-size:17px;font-weight:800;color:#fff;letter-spacing:0.3px;}' +
+    '.se-hg-head span{font-size:11px;font-weight:700;color:#facc15;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.3);padding:3px 9px;border-radius:999px;}' +
+    '.se-hg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}' +
+    '.se-hg-card{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:1.5px solid #334155;background:linear-gradient(135deg,#192234,#0b1120);cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.45);transition:transform 0.15s ease,border-color 0.15s ease;}' +
+    '.se-hg-card:active{transform:scale(0.95);border-color:#f97316;}' +
+    '.se-hg-card img{width:100%;height:100%;object-fit:cover;display:block;}' +
+    '.se-hg-tag{position:absolute;top:5px;left:5px;color:#fff;font-size:8.5px;font-weight:800;padding:2px 5px;border-radius:5px;letter-spacing:0.3px;box-shadow:0 2px 6px rgba(0,0,0,0.5);}' +
+    '.se-hg-badge{position:absolute;top:5px;right:5px;background:rgba(8,12,22,0.88);border:1px solid rgba(249,115,22,0.7);color:#facc15;font-size:8.5px;font-weight:800;padding:2px 5px;border-radius:999px;}' +
+    '.se-hg-fallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;background:radial-gradient(circle at top,#10b98144,#0b1120 75%);}' +
+    '.se-hg-fallback b{color:#facc15;font-size:11.5px;line-height:1.25;}' +
+    '#seCatTopBar{display:none;align-items:center;gap:10px;margin:4px 0 12px;padding:10px 12px;background:#111827;border:1px solid #25324b;border-radius:12px;}' +
+    '.se-cat-back{width:34px;height:34px;border-radius:50%;border:1px solid #334155;background:#192234;color:#fff;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}' +
+    '.se-cat-title{font-weight:800;font-size:14.5px;color:#fff;letter-spacing:0.4px;}' +
+    '.se-cat-mode .chips{display:none !important;}' +
+    '.se-grid-mode .status-tabs,.se-grid-mode .chips,.se-grid-mode #matchesList{display:none !important;}';
+  document.head.appendChild(css);
+
+  var statusTabs = document.querySelector('.status-tabs');
+  var homePage = statusTabs ? statusTabs.parentNode : null;
+  if (!homePage) return;
+
+  var gridWrap = document.createElement('div');
+  gridWrap.id = 'seHomeGridWrap';
+  gridWrap.innerHTML =
+    '<div class="se-hg-head"><h3>E-sports</h3><span id="seTotalLive">0 Live</span></div>' +
+    '<div class="se-hg-grid">' +
+      GAMES.map(function (g) {
+        return '<div class="se-hg-card" data-se-cat="' + g.cat + '">' +
+          '<img src="' + g.img + '.jpg" alt="' + g.title + '" data-base="' + g.img + '">' +
+          '<div class="se-hg-fallback"><b>' + g.title + '</b></div>' +
+          '<span class="se-hg-tag" style="background:' + g.tagBg + ';">' + g.tag + '</span>' +
+          '<span class="se-hg-badge" data-se-cnt="' + g.cat + '">0</span>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+
+  var catBar = document.createElement('div');
+  catBar.id = 'seCatTopBar';
+  catBar.innerHTML =
+    '<button type="button" id="seCatBackBtn" class="se-cat-back close-x">&#8592;</button>' +
+    '<div class="se-cat-title" id="seCatTitle">TOURNAMENTS</div>';
+
+  homePage.insertBefore(catBar, statusTabs);
+  homePage.insertBefore(gridWrap, catBar);
+
+  gridWrap.querySelectorAll('img[data-base]').forEach(function (img) {
+    img.onerror = function () {
+      var base = img.getAttribute('data-base');
+      if (!img.dataset.triedPng) {
+        img.dataset.triedPng = '1';
+        img.src = base + '.png';
+      } else {
+        img.style.display = 'none';
+        var fb = img.parentNode.querySelector('.se-hg-fallback');
+        if (fb) fb.style.display = 'flex';
+      }
+    };
+  });
+
+  function showGrid() {
+    homePage.classList.add('se-grid-mode');
+    homePage.classList.remove('se-cat-mode');
+    gridWrap.style.display = 'block';
+    catBar.style.display = 'none';
+  }
+
+  function openCategory(cat, title) {
+    try { activeCategory = cat; } catch (e) {}
+    if (typeof renderMatches === 'function') renderMatches();
+    document.getElementById('seCatTitle').textContent = title || cat.toUpperCase();
+    homePage.classList.remove('se-grid-mode');
+    homePage.classList.add('se-cat-mode');
+    gridWrap.style.display = 'none';
+    catBar.style.display = 'flex';
+    window.scrollTo(0, 0);
+  }
+
+  function updateCounts() {
+    var list = [];
+    try { list = allMatches || []; } catch (e) {}
+    var active = list.filter(function (m) {
+      var s = m.status || 'upcoming';
+      return s === 'upcoming' || s === 'ongoing';
+    });
+    var totalEl = document.getElementById('seTotalLive');
+    if (totalEl) totalEl.textContent = active.length + ' Live';
+    GAMES.forEach(function (g) {
+      var cnt = active.filter(function (m) { return m.category === g.cat; }).length;
+      var el = gridWrap.querySelector('[data-se-cnt="' + g.cat + '"]');
+      if (el) el.textContent = cnt > 0 ? cnt + ' Live' : '0';
+    });
+  }
+
+  gridWrap.addEventListener('click', function (e) {
+    var card = e.target.closest('.se-hg-card[data-se-cat]');
+    if (!card) return;
+    var cat = card.getAttribute('data-se-cat');
+    var g = GAMES.find(function (x) { return x.cat === cat; });
+    openCategory(cat, g ? g.title : cat);
+  });
+
+  document.getElementById('seCatBackBtn').addEventListener('click', showGrid);
+
+  if (typeof window.renderMatches === 'function') {
+    var origRender = window.renderMatches;
+    window.renderMatches = function () {
+      origRender.apply(this, arguments);
+      updateCounts();
+    };
+  }
+
+  if (typeof window.switchTab === 'function') {
+    var origSwitch = window.switchTab;
+    window.switchTab = function (tab) {
+      origSwitch.apply(this, arguments);
+      if (tab === 'home') showGrid();
+    };
+  }
+
+  showGrid();
+  updateCounts();
+})();
+</script>
 
 </body>
 </html>
