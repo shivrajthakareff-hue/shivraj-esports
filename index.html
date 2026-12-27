@@ -213,6 +213,24 @@ body {
 .stat-val { font-size: 14px; font-weight: 800; color: #fff; margin-top: 2px; }
 .stat-val.gold { color: var(--gold); }
 .stat-val.green { color: var(--green); }
+  /* Match Details Screen & Popups */
+  .md-overlay { display:none; position:fixed; inset:0; z-index:990; background:var(--bg); color:var(--text); overflow-y:auto; padding:14px 14px 40px; max-width:520px; margin:0 auto; }
+  .md-top { display:flex; align-items:center; gap:10px; margin-bottom:14px; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:5; }
+  .md-back { background:var(--surface2); color:#fff; border:1px solid var(--border); padding:7px 12px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
+  .md-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .md-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .md-item { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:9px 10px; }
+  .md-item span { display:block; font-size:10px; color:var(--muted); text-transform:uppercase; }
+  .md-item b { display:block; font-size:14px; color:var(--gold); margin-top:2px; }
+  .md-actions { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:14px 0; }
+  .md-btn { padding:11px 6px; border:none; border-radius:10px; font-weight:700; font-size:12px; color:#fff; cursor:pointer; }
+  .md-btn-blue { background:var(--blue); }
+  .md-btn-dark { background:var(--surface2); border:1px solid var(--border); }
+  .md-btn-orange { background:linear-gradient(135deg, var(--orange), var(--orange2)); }
+  .md-rule { background:var(--surface2); border-left:3px solid var(--green); padding:10px 12px; border-radius:10px; margin-bottom:8px; font-size:12px; line-height:1.45; }
+  .md-pop-bg { display:none; position:fixed; inset:0; z-index:999; background:rgba(0,0,0,0.78); align-items:center; justify-content:center; padding:16px; }
+  .md-pop { background:var(--surface); width:100%; max-width:380px; border-radius:16px; padding:16px; border:1px solid var(--orange); max-height:75vh; overflow-y:auto; }
+  .md-row { display:flex; justify-content:space-between; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:9px 12px; margin-bottom:7px; font-size:13px; }
 
 /* Room ID Box ABOVE Slot Bar */
 .room-box {
@@ -1327,7 +1345,250 @@ function renderWalletList() {
 function closeModal(id) {
   document.getElementById(id).classList.add('hidden');
 }
-</script> 
+</script>
+ <script>
+(function () {
+  var css = document.createElement('style');
+  css.textContent =
+    '.match-card[data-mid]{cursor:pointer;}' +
+    '.se-date-line{color:#facc15;font-size:11.5px;font-weight:700;margin-top:3px;}' +
+    '.se-tap-hint{font-size:11px;color:#fb923c;font-weight:600;margin:-4px 0 8px;display:flex;align-items:center;justify-content:space-between;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.22);border-radius:8px;padding:5px 9px;}' +
+    '#seMatchDetails{display:none;position:fixed;inset:0;z-index:9200;background:#080c16;color:#f3f6fc;overflow-y:auto;padding:0 14px 40px;max-width:520px;margin:0 auto;font-family:Inter,system-ui,sans-serif;}' +
+    '.se-md-top{position:sticky;top:0;z-index:5;background:rgba(8,12,22,0.96);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #25324b;margin-bottom:12px;}' +
+    '.se-md-back{background:#192234;color:#fff;border:1px solid #25324b;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;}' +
+    '.se-md-card{background:#111827;border:1px solid #25324b;border-radius:14px;padding:14px;margin-bottom:12px;}' +
+    '.se-md-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}' +
+    '.se-md-box{background:#080c16;border:1px solid #25324b;border-radius:10px;padding:9px 10px;}' +
+    '.se-md-box span{display:block;font-size:10px;color:#94a3b8;text-transform:uppercase;}' +
+    '.se-md-box b{display:block;font-size:14px;color:#facc15;margin-top:2px;}' +
+    '.se-md-acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0 16px;}' +
+    '.se-md-btn{padding:11px 6px;border:none;border-radius:10px;font-weight:700;font-size:12px;color:#fff;cursor:pointer;}' +
+    '.se-md-blue{background:#2563eb;}' +
+    '.se-md-dark{background:#192234;border:1px solid #334155;}' +
+    '.se-md-orange{background:linear-gradient(135deg,#f97316,#ea580c);}' +
+    '.se-md-green{background:#059669;}' +
+    '.se-md-rule{background:#192234;border:1px solid #25324b;border-left:3px solid #10b981;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12.5px;line-height:1.45;color:#e2e8f0;}' +
+    '.se-md-rule b{color:#facc15;display:block;margin-bottom:2px;}' +
+    '#seMdPopBg{display:none;position:fixed;inset:0;z-index:9400;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;padding:16px;}' +
+    '.se-md-pop{background:#111827;width:100%;max-width:380px;border-radius:16px;border:1px solid #f97316;overflow:hidden;max-height:76vh;display:flex;flex-direction:column;}' +
+    '.se-md-phead{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:#192234;border-bottom:1px solid #25324b;}' +
+    '.se-md-pbody{padding:14px;overflow-y:auto;}' +
+    '.se-md-row{display:flex;justify-content:space-between;align-items:center;background:#080c16;border:1px solid #25324b;border-radius:10px;padding:9px 12px;margin-bottom:7px;font-size:13px;}' +
+    '#joinModal,#addMoneyModal{z-index:9700 !important;}' +
+    '#toast{z-index:9999 !important;}';
+  document.head.appendChild(css);
+
+  var popBg = document.createElement('div');
+  popBg.id = 'seMdPopBg';
+  popBg.innerHTML =
+    '<div class="se-md-pop">' +
+      '<div class="se-md-phead">' +
+        '<strong id="seMdPopTitle" style="color:#facc15;font-size:15px;">Details</strong>' +
+        '<button type="button" id="seMdPopClose" class="close-x" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">&times;</button>' +
+      '</div>' +
+      '<div class="se-md-pbody" id="seMdPopBody"></div>' +
+    '</div>';
+  document.body.appendChild(popBg);
+
+  var scr = document.createElement('div');
+  scr.id = 'seMatchDetails';
+  document.body.appendChild(scr);
+
+  var activeMdId = null;
+
+  function eHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function fmtDate(d) {
+    if (!d) return '';
+    var p = String(d).split('-');
+    if (p.length !== 3) return d;
+    var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return parseInt(p[2], 10) + ' ' + (mo[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
+  }
+
+  function findMatch(id) {
+    try { return (allMatches || []).find(function (x) { return x.id === id; }); }
+    catch (e) { return null; }
+  }
+
+  function myUid() {
+    try { return currentUser ? currentUser.uid : ''; }
+    catch (e) { return ''; }
+  }
+
+  function closePop() { popBg.style.display = 'none'; }
+  document.getElementById('seMdPopClose').onclick = closePop;
+  popBg.onclick = function (e) { if (e.target === popBg) closePop(); };
+
+  function closeDetails() {
+    scr.style.display = 'none';
+    document.body.style.overflow = '';
+    activeMdId = null;
+  }
+  window.closeMatchDetails = closeDetails;
+
+  function openPop(mode) {
+    var m = findMatch(activeMdId);
+    if (!m) return;
+    var titleEl = document.getElementById('seMdPopTitle');
+    var bodyEl = document.getElementById('seMdPopBody');
+    var uid = myUid();
+    var parts = m.participants ? Object.values(m.participants) : [];
+    parts.sort(function (a, b) { return (a.slotNo || 999) - (b.slotNo || 999); });
+
+    if (mode === 'entries') {
+      titleEl.textContent = 'My Entries';
+      var mine = (m.participants && uid) ? m.participants[uid] : null;
+      if (mine) {
+        var extra = '';
+        if (Array.isArray(mine.teammates) && mine.teammates.length) {
+          extra = '<div style="margin-top:8px;font-size:12px;color:#94a3b8;">Teammates: ' +
+            mine.teammates.map(function (t) { return eHtml(t.ign || t.name || t); }).join(', ') + '</div>';
+        }
+        bodyEl.innerHTML =
+          '<div class="se-md-row">' +
+            '<div><strong style="color:#fff;">Slot #' + (mine.slotNo || '-') + ' • ' + eHtml(mine.ign || mine.name) + '</strong>' +
+            '<div style="font-size:11.5px;color:#facc15;margin-top:2px;">UID: ' + eHtml(mine.gameUid || '-') + '</div>' + extra + '</div>' +
+            '<span style="color:#10b981;font-weight:700;font-size:12px;">✓ Joined</span>' +
+          '</div>';
+      } else {
+        bodyEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px 6px;font-size:13px;">Aapne abhi yeh match join nahi kiya hai.</div>';
+      }
+    } else if (mode === 'participants') {
+      titleEl.textContent = 'Participants (' + parts.length + '/' + (m.maxSlots || 48) + ')';
+      bodyEl.innerHTML = parts.length
+        ? parts.map(function (p, i) {
+            return '<div class="se-md-row"><span><b style="color:#facc15;">#' + (p.slotNo || (i + 1)) + '</b> &nbsp;' +
+              eHtml(p.ign || p.name || 'Player') + '</span><span style="color:#10b981;font-size:11px;font-weight:700;">Joined</span></div>';
+          }).join('')
+        : '<div style="text-align:center;color:#94a3b8;padding:16px 6px;font-size:13px;">No one joined yet.</div>';
+    }
+    popBg.style.display = 'flex';
+  }
+  window.seOpenMdPop = openPop;
+
+  function renderDetails() {
+    var m = findMatch(activeMdId);
+    if (!m) return closeDetails();
+    var uid = myUid();
+    var isJoined = (Array.isArray(m.joinedUids) && m.joinedUids.indexOf(uid) !== -1) || (m.participants && m.participants[uid]);
+    var myEntry = (m.participants && uid) ? m.participants[uid] : null;
+    var filled = Number(m.filledSlots || 0);
+    var maxS = Number(m.maxSlots || 48);
+    var st = m.status || 'upcoming';
+    var dateStr = (m.matchDate ? fmtDate(m.matchDate) + ' • ' : '') + (m.matchTime || 'TBA');
+
+    var roomBox = '';
+    if (isJoined && m.roomId) {
+      roomBox =
+        '<div class="se-md-row"><span>Room ID: <b style="color:#facc15;">' + eHtml(m.roomId) + '</b></span>' +
+        '<button type="button" class="se-md-back" style="padding:4px 9px;font-size:11px;" data-copy="' + eHtml(m.roomId) + '">Copy</button></div>' +
+        '<div class="se-md-row"><span>Password: <b style="color:#facc15;">' + eHtml(m.roomPass || 'None') + '</b></span>' +
+        '<button type="button" class="se-md-back" style="padding:4px 9px;font-size:11px;" data-copy="' + eHtml(m.roomPass || '') + '">Copy</button></div>';
+    } else if (isJoined) {
+      roomBox = '<div style="font-size:12.5px;color:#cbd5e1;">Aapka slot book hai! Match start hone se <b>15 minute pehle</b> Room ID &amp; Password yahin show hoga.</div>';
+    } else {
+      roomBox = '<div style="font-size:12.5px;color:#94a3b8;">Room ID &amp; Password sirf joined players ko match se 15 minute pehle dikhega.</div>';
+    }
+
+    var joinBtn = '';
+    if (isJoined) {
+      joinBtn = '<button type="button" class="se-md-btn se-md-green" disabled>✓ Joined' + (myEntry && myEntry.slotNo ? ' #' + myEntry.slotNo : '') + '</button>';
+    } else if (st !== 'upcoming') {
+      joinBtn = '<button type="button" class="se-md-btn se-md-dark" disabled>' + eHtml(st.toUpperCase()) + '</button>';
+    } else if (filled >= maxS) {
+      joinBtn = '<button type="button" class="se-md-btn se-md-dark" disabled>Slots Full</button>';
+    } else {
+      joinBtn = '<button type="button" class="se-md-btn se-md-orange" onclick="openJoinModal(\'' + m.id + '\')">Join ₹' + (m.entryFee || 0) + '</button>';
+    }
+
+    scr.innerHTML =
+      '<div class="se-md-top">' +
+        '<button type="button" class="se-md-back close-x" onclick="closeMatchDetails()">&#8592; Back</button>' +
+        '<div style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + eHtml(m.title) + '</div>' +
+      '</div>' +
+      '<div class="se-md-card">' +
+        '<div style="color:#f97316;font-weight:700;font-size:13px;">📅 ' + eHtml(dateStr) + '</div>' +
+        '<div class="se-md-grid">' +
+          '<div class="se-md-box"><span>Type</span><b>' + eHtml(m.type || 'Solo') + '</b></div>' +
+          '<div class="se-md-box"><span>Version</span><b>' + eHtml(m.version || 'TPP') + '</b></div>' +
+          '<div class="se-md-box"><span>Map</span><b>' + eHtml(m.map || 'Bermuda') + '</b></div>' +
+          '<div class="se-md-box"><span>Entry Fee</span><b>₹' + (m.entryFee || 0) + '</b></div>' +
+          '<div class="se-md-box"><span>Per Kill</span><b style="color:#10b981;">₹' + (m.perKill || 0) + '</b></div>' +
+          '<div class="se-md-box"><span>Prize Pool</span><b>₹' + (m.prizePool || 0) + '</b></div>' +
+        '</div>' +
+        '<div style="margin-top:10px;font-size:12px;color:#94a3b8;display:flex;justify-content:space-between;">' +
+          '<span>Slots Filled: <b style="color:#fff;">' + filled + ' / ' + maxS + '</b></span>' +
+          '<span>' + (maxS - filled > 0 ? (maxS - filled) + ' spots left' : 'All slots full') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="se-md-card">' +
+        '<div style="font-weight:700;font-size:13.5px;color:#10b981;margin-bottom:8px;">🔑 Room Details</div>' +
+        roomBox +
+      '</div>' +
+      '<div class="se-md-acts">' +
+        '<button type="button" class="se-md-btn se-md-blue" onclick="seOpenMdPop(\'entries\')">My Entries</button>' +
+        '<button type="button" class="se-md-btn se-md-dark" onclick="seOpenMdPop(\'participants\')">Participants (' + filled + ')</button>' +
+        joinBtn +
+      '</div>' +
+      '<div style="font-weight:800;font-size:14px;color:#facc15;margin:6px 0 10px;">📜 Match Rules (SHIVRAJ ESPORTS)</div>' +
+      '<div class="se-md-rule"><b>100% Hacker Refund Guarantee</b>Match mein hacker milne par valid proof/recording ke saath aapki full entry fee refund hogi.</div>' +
+      '<div class="se-md-rule"><b>Room ID 15 Min Pehle</b>Room ID &amp; Password match start hone se 15 minute pehle yahin milega. Room ID kisi ke saath share karna mana hai.</div>' +
+      '<div class="se-md-rule"><b>No Hack, No Glitch, No Team-Up</b>Kisi bhi tarah ka hack, panel, config file, ya team-up pakde jaane par seedha disqualify.</div>' +
+      '<div class="se-md-rule"><b>Sahi UID &amp; Mobile Only</b>Registration wali Free Fire ID se hi join karein. Sirf mobile players allowed hain (PC/Emulator banned).</div>' +
+      '<div class="se-md-rule"><b>POV Screen Recording</b>Apne gameplay ki screen recording on rakhein taaki kisi bhi dispute ya hacker report par proof de sakein.</div>';
+  }
+
+  function openMatchDetails(id) {
+    activeMdId = id;
+    renderDetails();
+    scr.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+  }
+  window.openMatchDetails = openMatchDetails;
+
+  if (typeof window.buildMatchCard === 'function') {
+    var origBuild = window.buildMatchCard;
+    window.buildMatchCard = function (m) {
+      var html = origBuild.apply(this, arguments);
+      if (!m || !m.id) return html;
+      html = html.replace(/<div([^>]*class=["'][^"']*match-card[^"']*["'][^>]*)>/i, '<div$1 data-mid="' + m.id + '">');
+      if (m.matchDate) {
+        var dtLine = '📅 ' + fmtDate(m.matchDate) + (m.version ? ' • ' + eHtml(m.version) : '');
+        html = html.replace('<div class="match-meta">', '<div class="se-date-line">' + dtLine + '</div><div class="match-meta">');
+      }
+      html = html.replace('<div class="stats-grid">', '<div class="se-tap-hint"><span>ℹ️ Tap card for Details, Participants &amp; Rules</span><span>›</span></div><div class="stats-grid">');
+      return html;
+    };
+  }
+
+  if (typeof window.renderMatches === 'function') {
+    var origRender = window.renderMatches;
+    window.renderMatches = function () {
+      origRender.apply(this, arguments);
+      if (activeMdId) renderDetails();
+    };
+  }
+
+  document.addEventListener('click', function (e) {
+    var copyBtn = e.target.closest('[data-copy]');
+    if (copyBtn) {
+      var val = copyBtn.getAttribute('data-copy');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val);
+      if (typeof toast === 'function') toast('Copied: ' + val, 'success');
+      return;
+    }
+    if (e.target.closest('button, a, input, select, summary, .se-tm-wrap')) return;
+    var card = e.target.closest('.match-card[data-mid]');
+    if (card) openMatchDetails(card.getAttribute('data-mid'));
+  });
+})();
+</script>
+ 
  <script>
 (function () {
   if (!history.state || !history.state.seTab) {
