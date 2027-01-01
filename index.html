@@ -2811,11 +2811,11 @@ function closeModal(id) {
     var supBtn = document.querySelector('.se-fab-sup');
     if (!wrap || !btn) return;
 
-    if (tgBtn) {
-      tgBtn.setAttribute('href', 'intent://join?invite=5dNlEva-syM5YTI1#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=https%3A%2F%2Ft.me%2F%2B5dNlEva-syM5YTI1;end');
+        if (tgBtn) {
+      tgBtn.setAttribute('href', 'intent://t.me/+5dNlEva-syM5YTI1#Intent;scheme=https;action=android.intent.action.VIEW;end');
     }
     if (supBtn) {
-      supBtn.setAttribute('href', 'intent://resolve?domain=shivraj_eSports#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=https%3A%2F%2Ft.me%2Fshivraj_eSports;end');
+      supBtn.setAttribute('href', 'intent://t.me/shivraj_eSports#Intent;scheme=https;action=android.intent.action.VIEW;end');
     }
 
     btn.addEventListener('click', function (e) {
