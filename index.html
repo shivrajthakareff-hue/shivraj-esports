@@ -2802,7 +2802,6 @@ function closeModal(id) {
   </div>
   <button type="button" class="se-fab-btn se-fab-main" id="seFabToggle" aria-label="Support Menu">+</button>
 </div>
-
 <script>
   (function () {
     document.querySelectorAll('.wa-float').forEach(function (el) { el.remove(); });
@@ -2812,58 +2811,11 @@ function closeModal(id) {
     var supBtn = document.querySelector('.se-fab-sup');
     if (!wrap || !btn) return;
 
-    function doCopy(text, label) {
-      try {
-        if (typeof copyText === 'function') { copyText(text, label + ' Copied!'); return; }
-      } catch (e) {}
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      alert(label + ' Copied: ' + text);
-    }
-
-    function openTgPopup(title, subtitle, copyVal, openUrl) {
-      var old = document.getElementById('seTgModal');
-      if (old) old.remove();
-      var bg = document.createElement('div');
-      bg.id = 'seTgModal';
-      bg.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
-      bg.innerHTML =
-        '<div style="background:#0f172a;border:1px solid #334155;border-radius:16px;padding:18px;width:100%;max-width:340px;color:#fff;text-align:center;">' +
-          '<h3 style="margin:0 0 6px;font-size:17px;">' + title + '</h3>' +
-          '<p style="margin:0 0 12px;font-size:12px;color:#94a3b8;">' + subtitle + '</p>' +
-          '<div style="background:#1e293b;border:1px dashed #38bdf8;border-radius:10px;padding:10px;font-size:14px;font-weight:700;word-break:break-all;margin-bottom:14px;">' + copyVal + '</div>' +
-          '<button type="button" id="seTgCopyBtn" style="width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;font-weight:700;font-size:14px;margin-bottom:8px;cursor:pointer;">Copy Karein</button>' +
-          
-          '<button type="button" id="seTgCloseBtn" style="width:100%;padding:8px;border:none;background:transparent;color:#94a3b8;font-size:13px;cursor:pointer;">Close</button>' +
-        '</div>';
-      document.body.appendChild(bg);
-      document.getElementById('seTgCopyBtn').onclick = function () { doCopy(copyVal, title); };
-      
-      document.getElementById('seTgCloseBtn').onclick = function () { bg.remove(); };
-      bg.onclick = function (e) { if (e.target === bg) bg.remove(); };
-    }
-
     if (tgBtn) {
-      tgBtn.removeAttribute('href');
-      tgBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        wrap.classList.remove('open');
-        openTgPopup('SHIVRAJ ESPORTS Group', 'Link copy karke Telegram mein open karein', 'https://t.me/+5dNlEva-syM5YTI1', 'https://t.me/+5dNlEva-syM5YTI1');
-      });
+      tgBtn.setAttribute('href', 'intent://join?invite=5dNlEva-syM5YTI1#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=https%3A%2F%2Ft.me%2F%2B5dNlEva-syM5YTI1;end');
     }
     if (supBtn) {
-      supBtn.removeAttribute('href');
-      supBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        wrap.classList.remove('open');
-        openTgPopup('Telegram Support', 'Telegram mein yeh username search karke message karein', '@shivraj_eSports', 'https://t.me/shivraj_eSports');
-      });
+      supBtn.setAttribute('href', 'intent://resolve?domain=shivraj_eSports#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=https%3A%2F%2Ft.me%2Fshivraj_eSports;end');
     }
 
     btn.addEventListener('click', function (e) {
@@ -2875,6 +2827,8 @@ function closeModal(id) {
     });
   })();
 </script>
+
+
 
 </body>
 </html>
