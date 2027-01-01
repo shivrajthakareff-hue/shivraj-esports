@@ -2811,17 +2811,85 @@ function closeModal(id) {
     var supBtn = document.querySelector('.se-fab-sup');
     if (!wrap || !btn) return;
 
-       if (tgBtn) {
-      tgBtn.setAttribute('href', 'https://t.me/+5dNlEva-syM5YTI1');
-      tgBtn.setAttribute('target', '_blank');
-      tgBtn.setAttribute('rel', 'noopener noreferrer');
-    }
-    if (supBtn) {
-      supBtn.setAttribute('href', 'https://t.me/shivraj_eSports');
-      supBtn.setAttribute('target', '_blank');
-      supBtn.setAttribute('rel', 'noopener noreferrer');
+    function doCopy(text, btnEl) {
+      var copied = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function () {});
+      }
+      if (btnEl) {
+        btnEl.textContent = 'Copied! ✓';
+        btnEl.style.background = '#16a34a';
+        setTimeout(function () {
+          btnEl.textContent = 'Copy Karein';
+          btnEl.style.background = 'linear-gradient(135deg,#2563eb,#0d9488)';
+        }, 2000);
+      }
     }
 
+    function openTgPopup(title, subtitle, copyVal, openUrl) {
+      var old = document.getElementById('seTgModal');
+      if (old) old.remove();
+      var bg = document.createElement('div');
+      bg.id = 'seTgModal';
+      bg.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+      bg.innerHTML =
+        '<div style="background:#0f172a;border:1px solid #334155;border-radius:16px;padding:18px;width:100%;max-width:340px;color:#fff;text-align:center;">' +
+          '<h3 style="margin:0 0 6px;font-size:17px;">' + title + '</h3>' +
+          '<p style="margin:0 0 12px;font-size:12px;color:#94a3b8;">' + subtitle + '</p>' +
+          '<div style="background:#1e293b;border:1px dashed #38bdf8;border-radius:10px;padding:10px;font-size:14px;font-weight:700;word-break:break-all;margin-bottom:14px;user-select:all;">' + copyVal + '</div>' +
+          '<button type="button" id="seTgCopyBtn" style="width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;font-weight:700;font-size:14px;margin-bottom:10px;cursor:pointer;">Copy Karein</button>' +
+          '<a id="seTgOpenBtn" href="' + openUrl + '" style="display:block;box-sizing:border-box;width:100%;padding:11px;border:1px solid #334155;border-radius:10px;background:#1e293b;color:#38bdf8;font-weight:700;font-size:14px;text-decoration:none;margin-bottom:8px;">Telegram Open Karein</a>' +
+          '<button type="button" id="seTgCloseBtn" style="width:100%;padding:8px;border:none;background:transparent;color:#94a3b8;font-size:13px;cursor:pointer;">Close</button>' +
+        '</div>';
+      document.body.appendChild(bg);
+      var copyBtn = document.getElementById('seTgCopyBtn');
+      copyBtn.onclick = function () { doCopy(copyVal, copyBtn); };
+      document.getElementById('seTgCloseBtn').onclick = function () { bg.remove(); };
+      bg.onclick = function (e) { if (e.target === bg) bg.remove(); };
+    }
+
+    if (tgBtn) {
+      tgBtn.removeAttribute('href');
+      tgBtn.removeAttribute('target');
+      tgBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        wrap.classList.remove('open');
+        openTgPopup(
+          'SHIVRAJ ESPORTS Group',
+          'Link copy karke Telegram mein open karein',
+          'https://t.me/+5dNlEva-syM5YTI1',
+          'intent://join?invite=5dNlEva-syM5YTI1#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=https%3A%2F%2Ft.me%2F%2B5dNlEva-syM5YTI1;end'
+        );
+      });
+    }
+    if (supBtn) {
+      supBtn.removeAttribute('href');
+      supBtn.removeAttribute('target');
+      supBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        wrap.classList.remove('open');
+        openTgPopup(
+          'Telegram Support',
+          'Telegram mein yeh username search karke message karein',
+          '@shivraj_eSports',
+          'intent://resolve?domain=shivraj_eSports#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=https%3A%2F%2Ft.me%2Fshivraj_eSports;end'
+        );
+      });
+    }
 
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
