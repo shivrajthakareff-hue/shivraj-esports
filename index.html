@@ -307,15 +307,6 @@ body {
 .nav-btn .ico { font-size: 19px; }
 .nav-btn.active { color: var(--orange); }
 
-/* Floating WhatsApp Support */
-.wa-float {
-  position: fixed; bottom: 82px; right: max(14px, calc(50% - 246px));
-  background: #16a34a; color: #fff; width: 48px; height: 48px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; font-size: 22px;
-  box-shadow: 0 6px 20px rgba(22,163,74,0.45); z-index: 115; text-decoration: none;
-  border: 2px solid #86efac;
-}
-
 /* Modal */
 .modal-bg {
   position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(4px);
@@ -2738,6 +2729,91 @@ function closeModal(id) {
     }
   });
 })();
+</script>
+<!-- Floating Telegram & Support Menu -->
+<style>
+  .se-fab-wrap {
+    position: fixed;
+    bottom: 82px;
+    right: max(14px, calc(50% - 246px));
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .se-fab-items {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px) scale(0.85);
+    transition: all 0.22s ease;
+  }
+  .se-fab-wrap.open .se-fab-items {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  .se-fab-btn {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .se-fab-tg { background: #ffffff; }
+  .se-fab-sup { background: #f59e0b; }
+  .se-fab-main {
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1;
+    transition: transform 0.22s ease;
+  }
+  .se-fab-wrap.open .se-fab-main { transform: rotate(45deg); }
+</style>
+
+<div class="se-fab-wrap" id="seFabWrap">
+  <div class="se-fab-items">
+    <a class="se-fab-btn se-fab-tg" href="https://t.me/+5dNlEva-syM5YTI1" target="_blank" rel="noopener noreferrer" aria-label="Telegram Group">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="#229ED9">
+        <path d="M9.04 15.32l-.39 5.49c.56 0 .8-.24 1.09-.53l2.62-2.5 5.43 3.98c1 .55 1.7.26 1.97-.92l3.57-16.73h.01c.32-1.48-.53-2.06-1.51-1.7L1.05 9.3c-1.44.56-1.42 1.36-.25 1.72l5.35 1.67L18.57 4.9c.58-.38 1.12-.17.68.21L9.04 15.32z"/>
+      </svg>
+    </a>
+    <a class="se-fab-btn se-fab-sup" href="https://t.me/shivraj_eSports" target="_blank" rel="noopener noreferrer" aria-label="Telegram Support">
+      <svg width="25" height="25" viewBox="0 0 24 24" fill="#1f2937">
+        <path d="M12 1a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h3v1a1 1 0 0 1-1 1h-4v2h4a3 3 0 0 0 3-3V10a9 9 0 0 0-9-9z"/>
+      </svg>
+    </a>
+  </div>
+  <button type="button" class="se-fab-btn se-fab-main" id="seFabToggle" aria-label="Support Menu">+</button>
+</div>
+
+<script>
+  (function () {
+    document.querySelectorAll('.wa-float').forEach(function (el) { el.remove(); });
+    var wrap = document.getElementById('seFabWrap');
+    var btn = document.getElementById('seFabToggle');
+    if (!wrap || !btn) return;
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      wrap.classList.toggle('open');
+    });
+    document.addEventListener('click', function (e) {
+      if (!wrap.contains(e.target)) wrap.classList.remove('open');
+    });
+  })();
 </script>
 
 </body>
